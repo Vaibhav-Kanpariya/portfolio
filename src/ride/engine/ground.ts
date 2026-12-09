@@ -163,6 +163,28 @@ export function makeRoad(shared: Shared) {
       varying vec3 vWp;
       varying vec2 vXs;
       varying float vD;
+      /* shadows of the telegraph poles, thrown across the road by the sun or the moon */
+      float poleShadow(float x, float s){
+        if (uKey.y < 0.03) return 0.0;
+        vec2 dir = vec2(-uKey.x, uKey.z);
+        float len = length(dir);
+        if (len < 0.001) return 0.0;
+        dir /= len;
+        float reach = 8.4 * len / uKey.y;
+        float k0 = floor(s / 45.0);
+        float sh = 0.0;
+        for (int i = -2; i <= 2; i++){
+          float sp = (k0 + float(i)) * 45.0;
+          float spm = mod(sp, 3600.0);
+          if (spm < 630.0 || spm > 3510.0) continue;
+          vec2 rel = vec2(x - 7.8, s - sp);
+          float t = dot(rel, dir);
+          float perp = abs(rel.x * dir.y - rel.y * dir.x);
+          float soft = 0.16 + t * 0.02;
+          sh = max(sh, (1.0 - smoothstep(soft, soft * 2.2, perp)) * step(0.0, t) * (1.0 - smoothstep(reach * 0.8, reach, t)));
+        }
+        return sh;
+      }
       void main(){
         float x = vXs.x;
         float s = vXs.y;
@@ -193,6 +215,7 @@ export function makeRoad(shared: Shared) {
         float cs = texture2D(uNoise, vec2(x, s) * 0.0019 + vec2(uTime * 0.004, 0.0)).r;
         float ao = mix(0.62, 1.0, smoothstep(0.34, 0.6, cs));
         vec3 lit = shade(col, n, vWp, ao);
+        lit *= 1.0 - 0.55 * poleShadow(x, s) * (1.0 - uNight * 0.6);
 
         /* low sun and sky lie on the tarmac at grazing angles */
         vec3 v = normalize(cameraPosition - vWp);

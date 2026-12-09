@@ -274,10 +274,15 @@ export async function makeSigns(shared: Shared, maxAniso: number) {
   /* ── impact: a figure on its own mound, out over the valley ── */
   const figureMat = [lit(shared, { color: "#f8f1e2", glow: 1.1, emissive: 0.32 }), lit(shared, { color: "#e2452a", glow: 0.9, emissive: 0.12 })];
   const moundG = (() => {
-    const mg = new THREE.SphereGeometry(1, 26, 10, 0, Math.PI * 2, 0, Math.PI / 2);
-    jitter(mg, 0.06, 3.3);
-    mg.scale(105, 72, 150);
-    mg.translate(0, -2, 0);
+    const mg = new THREE.PlaneGeometry(420, 520, 26, 30);
+    mg.rotateX(-Math.PI / 2);
+    const mp = mg.getAttribute("position");
+    for (let i = 0; i < mp.count; i++) {
+      const x = mp.getX(i);
+      const z = mp.getZ(i);
+      mp.setY(i, 78 * Math.exp(-((x / 95) ** 2) - (z / 140) ** 2) - 6);
+    }
+    jitter(mg, 4, 3.3);
     mg.computeVertexNormals();
     return paint(mg, "#2c4a30", "#6c8a42");
   })();

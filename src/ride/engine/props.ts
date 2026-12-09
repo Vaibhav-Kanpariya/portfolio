@@ -288,9 +288,17 @@ function rockGeo() {
 }
 
 function moundGeo() {
-  const g = new THREE.SphereGeometry(1, 20, 8, 0, Math.PI * 2, 0, Math.PI / 2);
-  jitter(g, 0.3, 4.4);
-  return merge([paint(g, "#2f5234", "#587a3e")], true);
+  /* a low hill: a bell profile, roughened and cut into facets */
+  const g = new THREE.PlaneGeometry(3.4, 3.4, 16, 16);
+  g.rotateX(-Math.PI / 2);
+  const p = g.getAttribute("position");
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i);
+    const z = p.getZ(i);
+    p.setY(i, Math.exp(-(x * x + z * z) * 2.1) - 0.04);
+  }
+  jitter(g, 0.09, 4.4);
+  return merge([paint(g, "#2f5234", "#5c7c40")], true);
 }
 
 function poleGeo() {
@@ -382,14 +390,14 @@ export function makeProps(shared: Shared, clear: Clearing[], quality: number) {
   const nRocks = Math.round(520 * quality);
   for (let i = 0; i < nRocks; i++) {
     const s = r() * LOOP;
-    const x = r() < 0.6 ? 6 + Math.pow(r(), 2) * 70 : -(6.5 + Math.pow(r(), 2) * 110);
+    const x = r() < 0.6 ? 6 + Math.pow(r(), 2) * 70 : -(8.2 + Math.pow(r(), 2) * 110);
     if (isClear(clear, s, x) && Math.abs(x) < 20) continue;
     rocks.push(mk(x, s, 0.35 + Math.pow(r(), 2.2) * 2.6, 0.7 + r() * 0.6, -0.1));
   }
   const nBush = Math.round(700 * quality);
   for (let i = 0; i < nBush; i++) {
     const s = r() * LOOP;
-    const x = r() < 0.7 ? 6.5 + Math.pow(r(), 1.4) * 60 : -(6.4 + Math.pow(r(), 2) * 40);
+    const x = r() < 0.7 ? 6.5 + Math.pow(r(), 1.4) * 60 : -(7.2 + Math.pow(r(), 2) * 40);
     if (isClear(clear, s, x) && Math.abs(x) < 16) continue;
     bushes.push(mk(x, s, 0.7 + r() * 1.1, 0.8 + r() * 0.4, -0.1));
   }
@@ -406,7 +414,7 @@ export function makeProps(shared: Shared, clear: Clearing[], quality: number) {
   for (let i = 0; i < 190; i++) {
     const s = r() * LOOP;
     const x = -(240 + Math.pow(r(), 1.2) * 1500);
-    mounds.push(mk(x, s, 50 + r() * 120, 0.12 + r() * 0.26, -3));
+    mounds.push(mk(x, s, 60 + r() * 130, 0.25 + r() * 0.5, -2));
   }
   group.add(instanced(moundGeo(), propMaterial(shared), mounds));
 
