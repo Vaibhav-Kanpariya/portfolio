@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
-import WorldPage from "@/world/WorldPage";
+import Ride from "@/ride/Ride";
 
 export const metadata: Metadata = {
-  title: "Vaibhav Kanpariya | Drive through my work",
+  title: "Vaibhav Kanpariya | An endless ride through my work",
   description:
-    "A small world you drive through. Knock over my name, find the projects, crash into the skills, and park at the mailbox to get in touch.",
+    "Full stack engineer building agentic systems. Ride a road that never ends: one lap is one day, and every stretch is a chapter of my work.",
 };
 
 export default function Home() {
-  return <WorldPage />;
+  return <Ride />;
 }

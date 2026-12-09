@@ -3,7 +3,7 @@ import opentype from "opentype.js";
 import fs from "node:fs";
 const [,, src, dst] = process.argv;
 const font = opentype.loadSync(src);
-const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 .,:&+-'/!?@";
+const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 .,:&+-'/!?@%";
 const scale = 1000 / font.unitsPerEm; // facetype assumes 1000 units
 const glyphs = {};
 for (const ch of chars) {
